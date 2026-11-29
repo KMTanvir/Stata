@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 2: Data Preparation</title>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#14202e; --muted:#5b6b7c; --line:#e1e6ec;
+  --brand:#1a5f7a; --brand2:#0f3d52; --accent:#e8a33d; --ok:#2f8f5b; --bad:#c2453b;
+  --codebg:#eef3f7;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0d141c;--card:#152130;--ink:#e8eef5;--muted:#93a3b5;--line:#243447;--brand:#5bb3d1;--codebg:#1b2a3a;--ok:#5cc08a;--bad:#e8786e}
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;display:flex;flex-direction:column}
+a{color:var(--brand);text-decoration:none}
+a:hover{text-decoration:underline}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 24px;font-size:14px;color:var(--muted);border-bottom:1px solid var(--line);background:var(--card)}
+.bar b{color:var(--ink)}
+.tabs{display:flex;gap:6px}
+.tab{border:1px solid var(--line);background:transparent;padding:6px 18px;border-radius:99px;font:inherit;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer}
+.tab:hover{color:var(--brand);border-color:var(--brand)}
+.tab.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.bar .left{flex:1}.bar .cnt{flex:1;text-align:right}
+.prog{height:4px;background:var(--line)}
+.prog i{display:block;height:100%;width:0;background:var(--brand);transition:width .25s}
+.stage{flex:1;overflow:auto;padding:30px 24px}
+.slide{display:none;max-width:940px;margin:0 auto;animation:fade .25s ease}
+.slide.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.kicker{font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:var(--brand);font-weight:700;margin-bottom:6px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.15;margin:0 0 16px}
+h2{font-size:clamp(24px,3.4vw,32px);line-height:1.25;margin:0 0 18px}
+h3{font-size:18px;margin:20px 0 6px}
+p,li{font-size:18px}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 14px;padding-left:24px}
+li{margin:7px 0}
+.title{background:linear-gradient(135deg,#0f3d52,#1a5f7a 60%,#2a7f9c);color:#fff;border-radius:20px;padding:64px 48px}
+.title .kicker{color:rgba(255,255,255,.8)}
+.title p{font-size:19px;opacity:.93;max-width:640px}
+.title{padding:48px 48px 40px}
+.obj{margin-top:18px;padding-top:6px;border-top:1px solid rgba(255,255,255,.25)}
+.obj h3{margin:16px 0 6px;font-size:18px}
+.obj p,.obj li{font-size:17px;opacity:.95}
+.obj ul{margin:6px 0 0}
+.chip{display:inline-block;background:rgba(255,255,255,.17);padding:4px 14px;border-radius:99px;font-size:13px;margin:0 8px 8px 0}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:8px 0 16px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:16px}
+th{background:color-mix(in srgb,var(--brand) 9%,transparent);font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted)}
+tr:last-child td{border-bottom:none}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;color:var(--brand);background:var(--codebg);padding:1px 6px;border-radius:5px}
+.codewrap{position:relative;margin:10px 0 16px}
+pre{margin:0;background:var(--codebg);border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:10px;padding:16px 20px;overflow:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px;line-height:1.65;color:var(--ink)}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+pre .k{color:var(--brand);font-weight:600}
+pre .c{color:var(--muted);font-style:italic}
+.exq{font-size:18px;margin:0 0 12px}.exq ul{margin:6px 0 0}
+.cp{position:absolute;top:8px;right:8px;font-size:12px;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:7px;padding:3px 10px;cursor:pointer}
+.cp:hover{color:var(--brand);border-color:var(--brand)}
+.note{border-left:4px solid var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);padding:12px 18px;border-radius:0 10px 10px 0;margin:16px 0}
+.note p{font-size:16px;margin:0}
+.anat{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.anat div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;text-align:center;min-width:120px;flex:1}
+.anat b{display:block;font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--brand);font-size:18px}
+.anat span{font-size:13px;color:var(--muted)}
+.agenda{display:flex;height:30px;border-radius:9px;overflow:hidden;margin:6px 0 14px;font-size:12px;color:#fff}
+.agenda div{display:grid;place-items:center}
+svg{width:100%;height:auto;display:block;margin:6px 0}
+svg .p{fill:color-mix(in srgb,var(--brand) 9%,var(--card));stroke:var(--brand);stroke-width:1.2}
+svg .t{fill:var(--ink);font:600 15px system-ui,sans-serif}
+svg .s{fill:var(--muted);font:13px system-ui,sans-serif}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 18px;margin:12px 0}
+summary{cursor:pointer;font-weight:600;font-size:17px}
+details[open] summary{margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 16px;margin:8px 0;font:inherit;font-size:17px;color:var(--ink);cursor:pointer}
+.opt:hover{border-color:var(--brand)}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.fb{font-size:16px;color:var(--muted);margin-top:10px;display:none}
+.big{font-size:56px;font-weight:700;color:var(--brand);line-height:1}
+.ctrl{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 24px;border-top:1px solid var(--line);background:var(--card)}
+.ctrl button{font:inherit;font-size:15px;font-weight:600;border:1px solid var(--brand);background:transparent;color:var(--brand);padding:8px 20px;border-radius:9px;cursor:pointer}
+.ctrl button:hover:not(:disabled){background:var(--brand);color:#fff}
+.ctrl button:disabled{opacity:.35;cursor:default}
+.hint{font-size:12px;color:var(--muted);text-align:center}
+@media(max-width:640px){.title{padding:40px 24px}.hint{display:none}.cp{position:static;margin-top:6px}}
+@media print{
+  body{display:block;height:auto}.bar,.prog,.ctrl{display:none}
+  .stage{overflow:visible}.slide{display:block !important;page-break-after:always;animation:none}
+}
+.practice{margin-top:18px;padding-top:14px;border-top:2px solid var(--line,#d9dee5)}.practice h3{margin:0 0 8px;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}.practice .exq{font-size:18px}
+</style>
+</head>
+<body>
+
+<div class="bar"><span class="left"><a href="index.html">All sessions</a></span><div class="tabs" role="tablist"><button class="tab on" data-part="slides">Slides</button><button class="tab" data-part="exercise">Exercise</button></div><span id="count" class="cnt">1 / 1</span></div>
+<div class="prog"><i id="pbar"></i></div>
+
+<div class="stage" id="stage">
+<div data-part="slides">
+<div class="slide title">
+  <div class="kicker">Session 2 of 5</div>
+  <h1>Data Preparation: Variable Manipulation and Data Cleaning</h1>
+  <p>Creating, recoding and labelling variables, checking the results and summarising by group, using the BDHS 2022 women's file.</p>
+  <span class="chip">120 minutes</span><span class="chip">Lab based exercise</span><span class="chip">Stata 15 or later</span>
+  <div class="obj">
+    <h3>Learning objectives</h3>
+    <p>By the end of this session, participants will be able to:</p>
+    <ul>
+      <li>Select observations and variables with <code>if</code>, <code>keep</code> and <code>drop</code>.</li>
+      <li>Create and change variables with <code>generate</code>, <code>replace</code> and <code>recode</code>.</li>
+      <li>Attach variable labels and value labels to new variables.</li>
+      <li>Check new variables with tabulations and save an analysis file.</li>
+    </ul>
+  </div>
+</div>
+<div class="slide">
+  <div class="kicker">Preparation</div>
+  <h2>The data preparation workflow</h2>
+  <p>Raw survey data are rarely ready for analysis. Preparation follows a fixed order, and every step is written in a do file so that it can be repeated.</p>
+  <table>
+    <tr><th>Step</th><th>Purpose</th><th>Main commands</th></tr>
+    <tr><td>1. Open</td><td>Load only what is needed</td><td><code>use</code>, <code>keep</code></td></tr>
+    <tr><td>2. Inspect</td><td>Understand the codes</td><td><code>describe</code>, <code>codebook</code>, <code>tabulate</code></td></tr>
+    <tr><td>3. Create</td><td>Build the analysis variables</td><td><code>generate</code>, <code>replace</code>, <code>recode</code></td></tr>
+    <tr><td>4. Label</td><td>Make the output readable</td><td><code>label variable</code>, <code>label define</code>, <code>label values</code></td></tr>
+    <tr><td>5. Check</td><td>Confirm each new variable is correct</td><td><code>tabulate</code>, <code>summarize</code>, <code>count</code></td></tr>
+    <tr><td>6. Save</td><td>Keep the result under a new name</td><td><code>save</code></td></tr>
+  </table>
+  <div class="note"><p>The raw file is never changed. All work is done in memory and saved under a new name.</p></div>
+</div>
+<div class="slide">
+  <div class="kicker">Preparation</div>
+  <h2>Starting the session</h2>
+  <p>Begin every do file for this session with the same lines. They empty the memory, raise the variable limit, set the working folder and open the BDHS file.</p>
+  <div class="codewrap"><pre><code>clear all
+set maxvar 10000
+cd "C:\StataCourse"
+use "BDIR81FL.DTA", clear
+describe, short</code></pre></div>
+  <ul>
+    <li>The variables used in this session are listed below.</li>
+    <li><code>v012</code> age, <code>v024</code> division, <code>v025</code> residence, <code>v106</code> education level, <code>v133</code> years of education.</li>
+    <li><code>v201</code> children ever born, <code>v501</code> marital status.</li>
+    <li><code>v445</code> body mass index, stored as the index multiplied by 100.</li>
+    <li>Change the folder in <code>cd</code> to your own working folder.</li>
+  </ul>
+</div>
+<div class="slide">
+  <div class="kicker">Selecting data</div>
+  <h2>Operators</h2>
+  <p>Conditions and calculations in Stata are built from three groups of operators.</p>
+  <table>
+    <tr><th>Group</th><th>Operators</th><th>Meaning</th></tr>
+    <tr><td>Arithmetic</td><td><code>+</code> <code>*</code> <code>/</code> <code>^</code></td><td>Add, multiply, divide, power. Subtraction uses the minus key on the keyboard.</td></tr>
+    <tr><td>Comparison</td><td><code>==</code> <code>!=</code> <code>&gt;</code> <code>&gt;=</code> <code>&lt;</code> <code>&lt;=</code></td><td>Equal, not equal, greater, greater or equal, smaller, smaller or equal</td></tr>
+    <tr><td>Logical</td><td><code>&amp;</code> <code>|</code> <code>!</code></td><td>And, or, not</td></tr>
+  </table>
+  <div class="note"><p><b>Two signs for equal.</b> A single <code>=</code> assigns a value, as in <code>generate x = 5</code>. A double <code>==</code> tests equality, as in <code>if v025 == 1</code>. Mixing them up produces error r(198) or a wrong result.</p></div>
+</div>
+<div class="slide">
+  <div class="kicker">Selecting data</div>
+  <h2>Selecting observations with if</h2>
+  <p>The <code>if</code> qualifier restricts a command to the observations for which the condition is true.</p>
+  <div class="codewrap"><pre><code>count if v025 == 1
+summarize v201 if v012 >= 35
+tabulate v106 if v025 == 2 & v012 &gt;= 35</code></pre></div>
+  <ul>
+    <li>Conditions can be joined with <code>&amp;</code> for and, and <code>|</code> for or. Use brackets when both appear in one condition.</li>
+    <li>Text values in a condition are placed in quotation marks, as in <code>if city == "Rangpur"</code>. Numeric codes are not.</li>
+    <li>A numeric variable with a value label is still tested with its code, so urban is <code>v025 == 1</code>.</li>
+  </ul>
+  <div class="practice">
+    <h3>Practice</h3>
+    <div class="exq">How many urban women are aged 35 or more?</div>
+  <details><summary>Show solution</summary>
+    <pre><code>count if v025 == 1 &amp; v012 &gt;= 35</code></pre><p>The count is 4,428 women.</p>
+  </details>
+  </div>
+</div>
+<div class="slide">
+  <div class="kicker">Selecting data</div>
+  <h2>Keeping and dropping</h2>
+  <p><code>keep</code> and <code>drop</code> remove variables or observations from the data in memory. They never change the file on disk until the data are saved.</p>
+  <div class="codewrap"><pre><code>drop v002 v003 v005
+keep v001 v012 v024 v025 v106 v133 v201 v445 v501
+keep if v012 >= 20</code></pre></div>
+  <ul>
+    <li><code>keep varlist</code> and <code>drop varlist</code> work on variables.</li>
+    <li><code>keep if condition</code> keeps the observations that satisfy the condition. <code>drop if condition</code> removes them.</li>
+    <li>Look at the number of observations before and after, using <code>count</code>, to confirm that the right records were removed.</li>
+  </ul>
+  <div class="note"><p>To recover removed data, reopen the dataset with <code>use</code>. For this reason the lines above are not run in the practical exercise unless stated.</p></div>
+</div>
+<div class="slide">
+  <div class="kicker">Creating variables</div>
+  <h2>Creating a variable with generate</h2>
+  <p><code>generate</code> creates a new variable from a constant, another variable or an expression. A useful example is the body mass index, BMI.</p>
+  <div class="codewrap"><pre><code>generate bmi = v445 / 100
+summarize bmi</code></pre></div>
+  <ul>
+    <li>The survey stores BMI multiplied by 100, so dividing by 100 gives the usual scale.</li>
+    <li>A new variable needs a name that is not already in use. Stata refuses to overwrite with <code>generate</code> and reports error r(110).</li>
+    <li>Names may contain letters, digits and underscores, and cannot start with a digit. Capital and small letters are different.</li>
+    <li>Common functions include <code>round()</code>, <code>int()</code>, <code>sqrt()</code>, <code>ln()</code> and <code>abs()</code>.</li>
+  </ul>
+  <div class="practice">
+    <h3>Practice</h3>
+    <div class="exq">Count the women with a BMI below 18.5. Then create <code>underweight</code>, equal to 1 for these women, and tabulate it.</div>
+  <details><summary>Show solution</summary>
+    <pre><code>count if bmi &lt; 18.5
+generate underweight = 1 if bmi &lt; 18.5
+tabulate underweight</code></pre><p>There are 1,012 underweight women.</p>
+  </details>
+  </div>
+</div>
+<div class="slide">
+  <div class="kicker">Creating variables</div>
+  <h2>Changing a variable with replace</h2>
+  <p><code>replace</code> changes the values of a variable that already exists. It is usually paired with <code>generate</code>: first create the variable, then change it for the observations that need a different value.</p>
+  <div class="codewrap"><pre><code>generate secondary = 0
+replace secondary = 1 if v106 >= 2
+tabulate secondary v106</code></pre></div>
+  <ul>
+    <li>The first line gives every woman the value 0. The second changes it to 1 where education is secondary or higher.</li>
+    <li>Stata reports how many values were changed. Compare that number with the count expected from the tabulation.</li>
+    <li>The cross tabulation on the last line is the standard check that the new variable agrees with the old one.</li>
+  </ul>
+  <div class="practice">
+    <h3>Practice</h3>
+    <div class="exq">Create <code>secondary</code>, equal to 1 for women with secondary or higher education (<code>v106</code> of 2 or 3) and 0 otherwise. Check it with a cross tabulation.</div>
+  <details><summary>Show solution</summary>
+    <pre><code>generate secondary = 0
+replace secondary = 1 if v106 &gt;= 2
+tabulate secondary v106</code></pre><p>The value 1 is expected for 18,054 women.</p>
+  </details>
+  </div>
+</div>
+<div class="slide">
+  <div class="kicker">Creating variables</div>
+  <h2>Recoding with the recode command</h2>
+  <p><code>recode</code> changes the values of a variable according to rules written in brackets. With the option <code>gen()</code> the original variable is left untouched.</p>
+  <div class="codewrap"><pre><code>recode v012 (15/19 = 1) (20/24 = 2) (25/29 = 3) (30/34 = 4) (35/39 = 5) (40/44 = 6) (45/49 = 7), gen(agegrp)
+tabulate agegrp
+recode v201 (0 = 0) (1/2 = 1) (3/max = 2), gen(parity)
+tabulate parity</code></pre></div>
+  <ul>
+    <li>Each rule has the form <code>(old = new)</code>. A range is written with a slash, as in <code>15/19</code>.</li>
+    <li><code>min</code> and <code>max</code> stand for the smallest and largest values, as in <code>(3/max = 3)</code>.</li>
+    <li>Values not mentioned in any rule are copied unchanged.</li>
+    <li>The second command groups the number of children into none, one or two, and three or more. It has 3,145, 16,508 and 10,425 women.</li>
+  </ul>
+  <div class="practice">
+    <h3>Practice</h3>
+    <div class="exq">Create <code>agegrp</code> from <code>v012</code> with seven groups. Which women are in the first group?</div>
+  <details><summary>Show solution</summary>
+    <pre><code>recode v012 (15/19=1) (20/24=2) (25/29=3) (30/34=4) (35/39=5) (40/44=6) (45/49=7), gen(agegrp)
+tabulate agegrp</code></pre><p>Group 1 holds the 2,449 women aged 15 to 19.</p>
+  </details>
+  </div>
+</div>
+<div class="slide">
+  <div class="kicker">Labelling</div>
+  <h2>Variable labels</h2>
+  <p>A <b>variable label</b> is a short description of up to 80 characters that appears in output and in the Variables window.</p>
+  <div class="codewrap"><pre><code>label variable agegrp "Age group of respondent"
+label variable parity "Parity group"
+label variable secondary "Secondary or higher education"
+describe agegrp parity secondary</code></pre></div>
+  <ul>
+    <li>The text goes in quotation marks.</li>
+    <li>Give every new variable a label before saving the file.</li>
+  </ul>
+</div>
+<div class="slide">
+  <div class="kicker">Labelling</div>
+  <h2>Value labels in three steps</h2>
+  <p>A <b>value label</b> turns codes into words. It is created once and then attached to one or more variables.</p>
+  <div class="codewrap"><pre><code>label define parity_lbl 0 "No child" 1 "One or two" 2 "Three or more"
+label values parity parity_lbl
+tabulate parity</code></pre></div>
+  <ul>
+    <li><code>label define</code> creates the set of codes and words under a name.</li>
+    <li><code>label values</code> attaches the named set to a variable. The same set can serve several variables.</li>
+    <li>Add or correct codes later with <code>label define parity_lbl 3 "Other", add</code> or <code>, modify</code>.</li>
+    <li><code>label list parity_lbl</code> shows the set, and <code>label dir</code> lists all sets in memory.</li>
+  </ul>
+  <div class="codewrap"><pre><code>label define yesno 0 "No" 1 "Yes"
+label values secondary yesno</code></pre></div>
+  <div class="note"><p>Using one label set such as <code>yesno</code> for all yes and no indicators keeps the output consistent.</p></div>
+  <div class="practice">
+    <h3>Practice</h3>
+    <div class="exq">Give a variable label to <code>agegrp</code> and <code>secondary</code>. Create a value label <code>yesno</code> and attach it to <code>secondary</code>. Check with <code>tabulate</code>.</div>
+  <details><summary>Show solution</summary>
+    <pre><code>label variable agegrp "Age group of respondent"
+label variable secondary "Secondary or higher education"
+label define yesno 0 "No" 1 "Yes"
+label values secondary yesno
+tabulate secondary</code></pre><p>The tabulation now shows No and Yes in place of 0 and 1.</p>
+  </details>
+  </div>
+</div>
+<div class="slide">
+  <div class="kicker">Labelling</div>
+  <h2>Renaming variables</h2>
+  <p>Clear names make a do file easy to read. Variables can be renamed without changing their values.</p>
+  <div class="codewrap"><pre><code>rename v012 age
+rename v025 residence
+rename (v106 v133) (educ educ_years)
+describe</code></pre></div>
+  <ul>
+    <li><code>rename old new</code> changes one name. A bracketed list renames several variables in one command.</li>
+    <li>After renaming, every later command must use the new name.</li>
+  </ul>
+  <div class="practice">
+    <h3>Practice</h3>
+    <div class="exq">Rename <code>v012</code> to <code>age</code> and <code>v025</code> to <code>residence</code>, and summarise <code>age</code>. Then restore the original names, because the later commands use them.</div>
+  <details><summary>Show solution</summary>
+    <pre><code>rename v012 age
+rename v025 residence
+summarize age
+rename age v012
+rename residence v025</code></pre><p>The mean age is about 32.0 years. Renaming changes only the name, never the values.</p>
+  </details>
+  </div>
+</div>
+<div class="slide">
+  <div class="kicker">Sorting</div>
+  <h2>Sorting and the by prefix</h2>
+  <p>Many commands work within groups of observations. <code>sort</code> orders the rows, and the <code>by</code> prefix repeats a command for each group.</p>
+  <div class="codewrap"><pre><code>sort v025
+by v025: summarize v201
+bysort v025: summarize v201</code></pre></div>
+  <ul>
+    <li><code>by varlist:</code> needs the data sorted on the same variables. <code>bysort</code> sorts and groups in one step.</li>
+  </ul>
+  <div class="practice">
+    <h3>Practice</h3>
+    <div class="exq">Summarise the age of women, <code>v012</code>, separately for each division, <code>v024</code>.</div>
+  <details><summary>Show solution</summary>
+    <pre><code>bysort v024: summarize v012</code></pre><p>Stata prints one table of summary statistics for each of the eight divisions.</p>
+  </details>
+  </div>
+</div>
+<div class="slide">
+  <div class="kicker">Practice</div>
+  <h2>A data preparation do file: opening and creating</h2>
+  <p>All the steps of this session combine into one do file. Run from the top, it rebuilds the analysis file from the raw data at any time.</p>
+  <div class="codewrap"><pre><code>* Session 2: data preparation
+clear all
+set more off
+set maxvar 10000
+cd "C:\StataCourse"
+
+use "BDIR81FL.DTA", clear
+
+* Create variables
+recode v012 (15/19=1) (20/24=2) (25/29=3) (30/34=4) (35/39=5) (40/44=6) (45/49=7), gen(agegrp)
+generate secondary = 0
+replace secondary = 1 if v106 >= 2
+recode v201 (0=0) (1/2=1) (3/max=2), gen(parity)</code></pre></div>
+</div>
+<div class="slide">
+  <div class="kicker">Practice</div>
+  <h2>A data preparation do file: labelling and saving</h2>
+  <p>The second half of the do file labels the new variables, checks them and saves the result.</p>
+  <div class="codewrap"><pre><code>* Label variables and values
+label variable agegrp "Age group of respondent"
+label variable secondary "Secondary or higher education"
+label variable parity "Parity group"
+label define yesno 0 "No" 1 "Yes"
+label values secondary yesno
+label define parity_lbl 0 "No child" 1 "One or two" 2 "Three or more"
+label values parity parity_lbl
+
+* Check
+tabulate secondary v106
+tabulate agegrp
+
+save "bdhs_prepared.dta", replace</code></pre></div>
+</div>
+<div class="slide">
+  <div class="kicker">Summary</div>
+  <h2>Key points: data preparation</h2>
+  <ul>
+    <li>Keep the raw file unchanged, work in a do file and save the result under a new name.</li>
+    <li>Use <code>generate</code> to create and <code>replace</code> to change. Use <code>recode</code> to regroup values.</li>
+    <li>Give every new variable a variable label, and give coded variables a value label.</li>
+    <li>Check each new variable by cross tabulation against its source variable.</li>
+  </ul>
+</div>
+<div class="slide">
+  <div class="kicker">Summary</div>
+  <h2>Commands: data preparation</h2>
+  <table>
+    <tr><th>Command</th><th>Use</th></tr>
+    <tr><td><code>keep</code>, <code>drop</code></td><td>Remove variables or observations</td></tr>
+    <tr><td><code>generate</code>, <code>replace</code></td><td>Create and change variables</td></tr>
+    <tr><td><code>recode</code></td><td>Regroup values</td></tr>
+    <tr><td><code>label variable</code>, <code>label define</code>, <code>label values</code></td><td>Describe variables and codes</td></tr>
+    <tr><td><code>rename</code>, <code>sort</code></td><td>Names and arrangement</td></tr>
+    <tr><td><code>tabulate</code>, <code>summarize</code>, <code>count</code></td><td>Checks on new variables</td></tr>
+    <tr><td><code>save</code></td><td>Keep the prepared data</td></tr>
+  </table>
+</div>
+</div>
+
+<div data-part="exercise">
+<div class="slide">
+  <div class="kicker">Exercise</div>
+  <h2>Practical exercises</h2>
+  <p>This part has 5 tasks that bring the commands of the session together. Each topic also has a practice slide in the Slides part. Write the commands in a do file, run them in order, and open the answer after each attempt to compare.</p>
+</div>
+<div class="slide">
+  <div class="kicker">Exercise 1 of 5</div>
+  <h2>Build the analysis file</h2>
+  <div class="exq">Write one do file that opens the data and creates <code>agegrp</code>, <code>secondary</code> and <code>parity</code>, labels all of them, checks each one and saves the result as <code>bdhs_prepared.dta</code>.</div>
+  <details><summary>Show answer</summary>
+    <pre><code>clear all
+set maxvar 10000
+cd "C:\\StataCourse"
+use "BDIR81FL.DTA", clear
+
+recode v012 (15/19=1) (20/24=2) (25/29=3) (30/34=4) (35/39=5) (40/44=6) (45/49=7), gen(agegrp)
+generate secondary = 0
+replace secondary = 1 if v106 &gt;= 2
+recode v201 (0=0) (1/2=1) (3/max=2), gen(parity)
+
+label variable agegrp "Age group of respondent"
+label variable secondary "Secondary or higher education"
+label variable parity "Parity group"
+label define yesno 0 "No" 1 "Yes"
+label values secondary yesno
+label define parity_lbl 0 "No child" 1 "One or two" 2 "Three or more"
+label values parity parity_lbl
+
+tabulate agegrp
+tabulate secondary v106
+tabulate parity
+
+save "bdhs_prepared.dta", replace</code></pre><p>The expected counts are 18,054 for <code>secondary</code>.</p>
+  </details>
+</div>
+<div class="slide">
+  <div class="kicker">Exercise 2 of 5</div>
+  <h2>A marital status indicator</h2>
+  <div class="exq">Using <code>v501</code>, create <code>married</code>, equal to 1 for women who are currently married (code 1) and 0 for all others.</div>
+  <details><summary>Show answer</summary>
+    <pre><code>tabulate v501
+generate married = 0
+replace married = 1 if v501 == 1
+label variable married "Currently married"
+label values married yesno
+tabulate married</code></pre><p>The value 1 is expected for 28,537 women and 0 for 1,541 women.</p>
+  </details>
+</div>
+<div class="slide">
+  <div class="kicker">Exercise 3 of 5</div>
+  <h2>Group summaries</h2>
+  <div class="exq">Summarise the years of education (<code>v133</code>) separately for urban and rural women.</div>
+  <details><summary>Show answer</summary>
+    <pre><code>bysort v025: summarize v133</code></pre><p>The averages are about 7.76 years in urban and 6.30 years in rural areas.</p>
+  </details>
+</div>
+<div class="slide">
+  <div class="kicker">Exercise 4 of 5</div>
+  <h2>Cross checking two variables</h2>
+  <div class="exq">Create <code>large_family</code>, equal to 1 for women with five or more children. Then compare urban and rural women, using <code>v025</code>.</div>
+  <details><summary>Show answer</summary>
+    <pre><code>generate large_family = 0
+replace large_family = 1 if v201 &gt;= 5
+tabulate large_family
+tabulate large_family v025, column</code></pre><p>There are 1,762 women with five or more children. The column percentages show the share of large families in urban and rural areas.</p>
+  </details>
+</div>
+<div class="slide">
+  <div class="kicker">Exercise 5 of 5</div>
+  <h2>Save and reopen</h2>
+  <div class="exq">Save the prepared data, close it, open it again, and confirm that the variable labels and value labels remain.</div>
+  <details><summary>Show answer</summary>
+    <pre><code>save "bdhs_prepared.dta", replace
+clear all
+use "bdhs_prepared.dta", clear
+describe
+label list</code></pre><p>The labels are saved with the data. Keep the do file, because it documents how every variable was made.</p>
+  </details>
+</div>
+<div class="slide">
+  <div class="kicker">Session 2 complete</div>
+  <h2>Next: Session 3</h2>
+  <p>The next session covers descriptive statistics and graphs: summarising numeric and categorical variables, tables, histograms, box plots and scatter plots.</p>
+  <p><a href="lesson03.html"><b>Continue to Session 3</b></a> or <a href="index.html"><b>return to all sessions</b></a>.</p>
+</div>
+</div>
+</div>
+</div>
+
+<div class="ctrl">
+  <button id="prev">Previous</button>
+  <span class="hint">Use the left and right arrow keys. Press F for full screen.</span>
+  <button id="next">Next</button>
+</div>
+
+<script>
+// Highlight code and add copy buttons
+document.querySelectorAll('.codewrap').forEach(function(w){
+  var pre=w.querySelector('pre'), code=pre.querySelector('code'), raw=code.textContent;
+  code.innerHTML=raw.split('\n').map(function(line){
+    var e=line.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    if(/^\s*(\*|\/\/)/.test(line)) return '<span class="c">'+e+'</span>';
+    return e.replace(/^(\s*)([a-z]+)/,function(m,a,b){return a+'<span class="k">'+b+'</span>'});
+  }).join('\n');
+  var b=document.createElement('button');b.className='cp';b.textContent='Copy';
+  b.onclick=function(){
+    var ok=function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400)};
+    if(navigator.clipboard){navigator.clipboard.writeText(raw).then(ok,ok)}else{ok()}
+  };
+  w.appendChild(b);
+});
+
+// Deck navigation: two parts (slides, exercise)
+var stage=document.getElementById('stage');
+var order=['slides','exercise'], label={slides:'Slides',exercise:'Exercise'};
+var list={}, part='slides', cur=0;
+order.forEach(function(p){list[p]=[].slice.call(document.querySelectorAll('[data-part="'+p+'"] > .slide'))});
+var allSlides=[].slice.call(document.querySelectorAll('.slide'));
+var prevB=document.getElementById('prev'), nextB=document.getElementById('next');
+function show(p,n){
+  part=p; var arr=list[p]; cur=Math.max(0,Math.min(arr.length-1,n));
+  allSlides.forEach(function(s){s.classList.remove('active')});
+  arr[cur].classList.add('active');
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('on',t.dataset.part===p)});
+  document.getElementById('count').textContent=(cur+1)+' / '+arr.length;
+  document.getElementById('pbar').style.width=((cur+1)/arr.length*100)+'%';
+  prevB.disabled=cur===0;
+  var last=cur===arr.length-1, nx=order[order.indexOf(p)+1];
+  if(last&&nx){nextB.textContent='Go to '+label[nx];nextB.disabled=false}
+  else{nextB.textContent='Next';nextB.disabled=last}
+  stage.scrollTop=0;
+  try{history.replaceState(null,'','#'+p+'-'+(cur+1))}catch(e){}
+}
+function go(d){
+  var arr=list[part];
+  if(d>0&&cur===arr.length-1){var nx=order[order.indexOf(part)+1];if(nx)show(nx,0);return}
+  show(part,cur+d);
+}
+prevB.onclick=function(){go(-1)};
+nextB.onclick=function(){go(1)};
+document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){show(t.dataset.part,0)}});
+document.addEventListener('keydown',function(e){
+  if(e.key==='ArrowRight'||e.key==='PageDown'){if(!(cur===list[part].length-1))go(1)}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp')go(-1);
+  else if(e.key==='Home')show(part,0);
+  else if(e.key==='End')show(part,list[part].length-1);
+  else if(e.key==='f'||e.key==='F'){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}
+});
+var h=(location.hash||'').slice(1).split('-'), sp=order.indexOf(h[0])>=0?h[0]:'slides', sn=parseInt(h[1],10);
+show(sp,isNaN(sn)?0:sn-1);
+</script>
+</body>
+</html>

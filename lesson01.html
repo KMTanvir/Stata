@@ -104,7 +104,7 @@ details[open] summary{margin-bottom:8px}
 <div class="slide title">
   <div class="kicker">Session 1 of 5</div>
   <h1>Stata Environment, Opening Data and Importing</h1>
-  <p>The Stata interface, reading commands, help, the working folder and do files, followed by opening a dataset, variable types, labels, missing values and importing Excel and CSV files.</p>
+  <p>The Stata interface, reading commands, help, the working folder and do files, followed by opening a dataset, variable types, labels and importing Excel and CSV files.</p>
   <span class="chip">120 minutes</span><span class="chip">Lab based exercise</span><span class="chip">Stata 15 or later</span>
   <div class="obj">
     <h3>Learning objectives</h3>
@@ -114,7 +114,7 @@ details[open] summary{margin-bottom:8px}
       <li>Read a Stata command and recognise common error messages.</li>
       <li>Use the help system, set the working folder and run a do file.</li>
       <li>Open the BDHS dataset and inspect it with basic commands.</li>
-      <li>Distinguish numeric and string variables, and use labels and missing values correctly.</li>
+      <li>Distinguish numeric and string variables, and use labels correctly.</li>
       <li>Import Excel and CSV files and save the data in Stata format.</li>
     </ul>
   </div>
@@ -362,13 +362,9 @@ codebook v106</code></pre></div>
 <div class="slide">
   <div class="kicker">Opening a dataset</div>
   <h2>Looking at observations</h2>
-  <div class="codewrap"><pre><code>list v001 v002 v003 v012 v025 in 1/5
-browse v001 v002 v003 v012 v025
-count
+  <div class="codewrap"><pre><code>count
 count if v025 == 2</code></pre></div>
   <ul>
-    <li><code>list</code> prints values in the Results window. <code>in 1/5</code> limits the output to the first five rows.</li>
-    <li><code>browse</code> opens the Data Browser, here limited to the named variables.</li>
     <li><code>count</code> reports the number of observations, optionally those meeting a condition.</li>
   </ul>
 </div>
@@ -397,14 +393,6 @@ tabulate v025 v106, row</code></pre></div>
 </div>
 <div class="slide">
   <div class="kicker">Working with the BDHS file</div>
-  <h2>Keeping the variables you need</h2>
-  <p>The BDHS file has 5,425 variables, but an analysis normally needs only a few. The command <code>keep</code> retains the variables named and removes all others from memory.</p>
-  <div class="codewrap"><pre><code>keep v001 v002 v003 v005 v012 v024 v025 v106 v190 v201
-describe</code></pre></div>
-  <p>The file on disk is not changed until a dataset is saved over it. Working with a small subset makes every later command faster and the output easier to read.</p>
-</div>
-<div class="slide">
-  <div class="kicker">Working with the BDHS file</div>
   <h2>Variable labels and value labels</h2>
   <p>A <b>variable label</b> describes the variable. A <b>value label</b> attaches words to numeric codes, so that the code 2 can display as rural.</p>
   <div class="codewrap"><pre><code>describe v025
@@ -418,27 +406,14 @@ tabulate v025, nolabel</code></pre></div>
   </ul>
 </div>
 <div class="slide">
-  <div class="kicker">Working with the BDHS file</div>
-  <h2>Missing values</h2>
-  <ul>
-    <li>A missing numeric value is shown as a period, <code>.</code>. A missing string is an empty text.</li>
-    <li>Stata also has extended missing codes, <code>.a</code> to <code>.z</code>, that record why a value is missing.</li>
-    <li>In comparisons, a missing numeric value counts as larger than any number, so a condition such as <code>v201 &gt; 5</code> is true for missing values.</li>
-    <li>Use the function <code>missing()</code> to test for missing values safely.</li>
-  </ul>
-  <div class="codewrap"><pre><code>count if missing(v201)
-count if v201 > 5 &amp; !missing(v201)</code></pre></div>
-  <div class="note"><p>Survey files often store a special code, such as 99 or 998, for answers that are not known. Such a code is an ordinary number to Stata until it is converted to missing, which is covered in Session 2.</p></div>
-</div>
-<div class="slide">
   <div class="kicker">Saving data</div>
   <h2>Saving and reopening a dataset</h2>
-  <div class="codewrap"><pre><code>save "bdhs_small.dta", replace
-use "bdhs_small.dta", clear</code></pre></div>
+  <div class="codewrap"><pre><code>save "mydata.dta", replace
+use "mydata.dta", clear</code></pre></div>
   <ul>
     <li><code>save</code> writes the dataset in memory to a <code>.dta</code> file. Without <code>replace</code>, Stata refuses to overwrite an existing file of the same name.</li>
     <li>Saving under a new name keeps the original file safe. Never save over the raw data file.</li>
-    <li>A colleague using an older version of Stata may need <code>saveold "bdhs_small.dta", replace</code>, which writes a copy that older versions can read.</li>
+    <li>A colleague using an older version of Stata may need <code>saveold "mydata.dta", replace</code>, which writes a copy that older versions can read.</li>
   </ul>
 </div>
 <div class="slide">
@@ -518,11 +493,9 @@ tabulate v106</code></pre></div>
     <tr><td><code>clear all</code>, <code>set maxvar</code></td><td>Empty the memory and raise the variable limit.</td></tr>
     <tr><td><code>use</code>, <code>describe, short</code></td><td>Open a dataset and check its size.</td></tr>
     <tr><td><code>lookfor</code>, <code>codebook</code></td><td>Find variables and read their codes.</td></tr>
-    <tr><td><code>list</code>, <code>browse</code>, <code>count</code></td><td>Inspect observations.</td></tr>
+    <tr><td><code>count</code></td><td>Count observations.</td></tr>
     <tr><td><code>summarize</code>, <code>tabulate</code></td><td>First summaries.</td></tr>
-    <tr><td><code>keep</code></td><td>Retain selected variables.</td></tr>
     <tr><td><code>label list</code>, <code>tabulate, nolabel</code></td><td>See value labels and the codes beneath them.</td></tr>
-    <tr><td><code>count if missing()</code></td><td>Count missing values.</td></tr>
     <tr><td><code>save</code>, <code>saveold</code>, <code>use</code></td><td>Write and read Stata datasets.</td></tr>
     <tr><td><code>import excel</code>, <code>import delimited</code></td><td>Read Excel and text files.</td></tr>
   </table>
@@ -533,10 +506,10 @@ tabulate v106</code></pre></div>
 <div class="slide">
   <div class="kicker">Exercise</div>
   <h2>Practical exercises</h2>
-  <p>This part has 11 tasks. The first four need no data: they ask you to name windows and read commands. The rest use Stata. Place the BDHS file and the two practice files in your working folder, write the commands in a do file, run them, and then open the answer to compare.</p>
+  <p>This part has 10 tasks. The first four need no data: they ask you to name windows and read commands. The rest use Stata. Place the BDHS file and the two practice files in your working folder, write the commands in a do file, run them, and then open the answer to compare.</p>
 </div>
 <div class="slide">
-  <div class="kicker">Exercise 1 of 11</div>
+  <div class="kicker">Exercise 1 of 10</div>
   <h2>Name the window</h2>
   <div class="exq">Which window would you use to (a) type a command, (b) read the output, (c) see the commands already run, and (d) see the names of the variables?</div>
   <details><summary>Show answer</summary>
@@ -544,7 +517,7 @@ tabulate v106</code></pre></div>
   </details>
 </div>
 <div class="slide">
-  <div class="kicker">Exercise 2 of 11</div>
+  <div class="kicker">Exercise 2 of 10</div>
   <h2>Read a command</h2>
   <div class="exq">Explain each part of this command: what it does, to which variables, for which observations, and with which option.
     <div class="codewrap"><pre><code>summarize v012 v201 if v025 == 2, detail</code></pre></div></div>
@@ -553,7 +526,7 @@ tabulate v106</code></pre></div>
   </details>
 </div>
 <div class="slide">
-  <div class="kicker">Exercise 3 of 11</div>
+  <div class="kicker">Exercise 3 of 10</div>
   <h2>Read two more commands</h2>
   <div class="exq">Explain what each of these commands asks Stata to do.
     <div class="codewrap"><pre><code>list v001 v002 v012 in 1/10
@@ -563,7 +536,7 @@ tabulate v025 v106, row</code></pre></div></div>
   </details>
 </div>
 <div class="slide">
-  <div class="kicker">Exercise 4 of 11</div>
+  <div class="kicker">Exercise 4 of 10</div>
   <h2>Interpret the errors</h2>
   <div class="exq">Give the likely cause of each message, and say how it would be corrected.
     <ul><li>unrecognized command: Summarize, r(199)</li><li>variable v02 not found, r(111)</li><li>file BDIR81FL.DTA not found, r(601)</li></ul></div>
@@ -572,7 +545,7 @@ tabulate v025 v106, row</code></pre></div></div>
   </details>
 </div>
 <div class="slide">
-  <div class="kicker">Exercise 5 of 11</div>
+  <div class="kicker">Exercise 5 of 10</div>
   <h2>Set the working folder</h2>
   <div class="exq">Create a folder called <code>StataCourse</code> on your computer, and save the BDHS file in it. In Stata, make it the working folder, confirm the change, and list the files it holds.</div>
   <details><summary>Show answer</summary>
@@ -583,7 +556,7 @@ ls</code></pre></div>
   </details>
 </div>
 <div class="slide">
-  <div class="kicker">Exercise 6 of 11</div>
+  <div class="kicker">Exercise 6 of 10</div>
   <h2>Write a first do file</h2>
   <div class="exq">Open the Do file Editor with <code>doedit</code>, type the three lines below, save the file as <code>session1.do</code>, and run it.</div>
   <details><summary>Show answer</summary>
@@ -594,7 +567,7 @@ search regression</code></pre></div>
   </details>
 </div>
 <div class="slide">
-  <div class="kicker">Exercise 7 of 11</div>
+  <div class="kicker">Exercise 7 of 10</div>
   <h2>Open the data</h2>
   <div class="exq">Raise the variable limit to 10,000, open the BDHS file from your working folder, and check how many observations and variables it contains.</div>
   <details><summary>Show answer</summary>
@@ -606,7 +579,7 @@ describe, short</code></pre></div>
   </details>
 </div>
 <div class="slide">
-  <div class="kicker">Exercise 8 of 11</div>
+  <div class="kicker">Exercise 8 of 10</div>
   <h2>Find and inspect</h2>
   <div class="exq">Find the variables that refer to education and show the coded values of the highest educational level. List the identifiers and age of the first ten women, then summarise age and children ever born for the rural women, after confirming the code for rural.</div>
   <details><summary>Show answer</summary>
@@ -619,19 +592,7 @@ summarize v012 v201 if v025 == 2</code></pre></div>
   </details>
 </div>
 <div class="slide">
-  <div class="kicker">Exercise 9 of 11</div>
-  <h2>Make a smaller file</h2>
-  <div class="exq">Keep the variables <code>v001</code>, <code>v002</code>, <code>v003</code>, <code>v005</code>, <code>v012</code>, <code>v025</code>, <code>v106</code> and <code>v201</code>. Check them with <code>describe</code>, count the women with missing children ever born, and save the result as <code>bdhs_small.dta</code>.</div>
-  <details><summary>Show answer</summary>
-    <div class="codewrap"><pre><code>keep v001 v002 v003 v005 v012 v025 v106 v201
-describe
-count if missing(v201)
-save "bdhs_small.dta", replace</code></pre></div>
-    <p>The count of missing values is zero for this variable.</p>
-  </details>
-</div>
-<div class="slide">
-  <div class="kicker">Exercise 10 of 11</div>
+  <div class="kicker">Exercise 9 of 10</div>
   <h2>Import the Excel file</h2>
   <div class="exq">Import the sheet called Women from <code>bdhs_sample.xlsx</code>. How many observations and variables are there, and which variables are strings?</div>
   <details><summary>Show answer</summary>
@@ -642,7 +603,7 @@ list in 1/5</code></pre></div>
   </details>
 </div>
 <div class="slide">
-  <div class="kicker">Exercise 11 of 11</div>
+  <div class="kicker">Exercise 10 of 10</div>
   <h2>Import the CSV file</h2>
   <div class="exq">Import <code>bdhs_sample.csv</code>, inspect it, and save it as <code>bdhs_sample.dta</code>. Compare the result with the Excel import.</div>
   <details><summary>Show answer</summary>
