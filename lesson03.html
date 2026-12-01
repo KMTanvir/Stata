@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 3: Descriptive Statistics and Graphs</title>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#14202e; --muted:#5b6b7c; --line:#e1e6ec;
+  --brand:#1a5f7a; --brand2:#0f3d52; --accent:#e8a33d; --ok:#2f8f5b; --bad:#c2453b;
+  --codebg:#eef3f7;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0d141c;--card:#152130;--ink:#e8eef5;--muted:#93a3b5;--line:#243447;--brand:#5bb3d1;--codebg:#1b2a3a;--ok:#5cc08a;--bad:#e8786e}
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;display:flex;flex-direction:column}
+a{color:var(--brand);text-decoration:none}
+a:hover{text-decoration:underline}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 24px;font-size:14px;color:var(--muted);border-bottom:1px solid var(--line);background:var(--card)}
+.bar b{color:var(--ink)}
+.tabs{display:flex;gap:6px}
+.tab{border:1px solid var(--line);background:transparent;padding:6px 18px;border-radius:99px;font:inherit;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer}
+.tab:hover{color:var(--brand);border-color:var(--brand)}
+.tab.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.bar .left{flex:1}.bar .cnt{flex:1;text-align:right}
+.prog{height:4px;background:var(--line)}
+.prog i{display:block;height:100%;width:0;background:var(--brand);transition:width .25s}
+.stage{flex:1;overflow:auto;padding:30px 24px}
+.slide{display:none;max-width:940px;margin:0 auto;animation:fade .25s ease}
+.slide.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.kicker{font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:var(--brand);font-weight:700;margin-bottom:6px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.15;margin:0 0 16px}
+h2{font-size:clamp(24px,3.4vw,32px);line-height:1.25;margin:0 0 18px}
+h3{font-size:18px;margin:20px 0 6px}
+p,li{font-size:18px}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 14px;padding-left:24px}
+li{margin:7px 0}
+.title{background:linear-gradient(135deg,#0f3d52,#1a5f7a 60%,#2a7f9c);color:#fff;border-radius:20px;padding:64px 48px}
+.title .kicker{color:rgba(255,255,255,.8)}
+.title p{font-size:19px;opacity:.93;max-width:640px}
+.title{padding:48px 48px 40px}
+.obj{margin-top:18px;padding-top:6px;border-top:1px solid rgba(255,255,255,.25)}
+.obj h3{margin:16px 0 6px;font-size:18px}
+.obj p,.obj li{font-size:17px;opacity:.95}
+.obj ul{margin:6px 0 0}
+.chip{display:inline-block;background:rgba(255,255,255,.17);padding:4px 14px;border-radius:99px;font-size:13px;margin:0 8px 8px 0}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:8px 0 16px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:16px}
+th{background:color-mix(in srgb,var(--brand) 9%,transparent);font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted)}
+tr:last-child td{border-bottom:none}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;color:var(--brand);background:var(--codebg);padding:1px 6px;border-radius:5px}
+.codewrap{position:relative;margin:10px 0 16px}
+pre{margin:0;background:var(--codebg);border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:10px;padding:16px 20px;overflow:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px;line-height:1.65;color:var(--ink)}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+pre .k{color:var(--brand);font-weight:600}
+pre .c{color:var(--muted);font-style:italic}
+.exq{font-size:18px;margin:0 0 12px}.exq ul{margin:6px 0 0}
+.cp{position:absolute;top:8px;right:8px;font-size:12px;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:7px;padding:3px 10px;cursor:pointer}
+.cp:hover{color:var(--brand);border-color:var(--brand)}
+.note{border-left:4px solid var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);padding:12px 18px;border-radius:0 10px 10px 0;margin:16px 0}
+.note p{font-size:16px;margin:0}
+.anat{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.anat div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;text-align:center;min-width:120px;flex:1}
+.anat b{display:block;font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--brand);font-size:18px}
+.anat span{font-size:13px;color:var(--muted)}
+.agenda{display:flex;height:30px;border-radius:9px;overflow:hidden;margin:6px 0 14px;font-size:12px;color:#fff}
+.agenda div{display:grid;place-items:center}
+svg{width:100%;height:auto;display:block;margin:6px 0}
+svg .p{fill:color-mix(in srgb,var(--brand) 9%,var(--card));stroke:var(--brand);stroke-width:1.2}
+svg .t{fill:var(--ink);font:600 15px system-ui,sans-serif}
+svg .s{fill:var(--muted);font:13px system-ui,sans-serif}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 18px;margin:12px 0}
+summary{cursor:pointer;font-weight:600;font-size:17px}
+details[open] summary{margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 16px;margin:8px 0;font:inherit;font-size:17px;color:var(--ink);cursor:pointer}
+.opt:hover{border-color:var(--brand)}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.fb{font-size:16px;color:var(--muted);margin-top:10px;display:none}
+.big{font-size:56px;font-weight:700;color:var(--brand);line-height:1}
+.ctrl{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 24px;border-top:1px solid var(--line);background:var(--card)}
+.ctrl button{font:inherit;font-size:15px;font-weight:600;border:1px solid var(--brand);background:transparent;color:var(--brand);padding:8px 20px;border-radius:9px;cursor:pointer}
+.ctrl button:hover:not(:disabled){background:var(--brand);color:#fff}
+.ctrl button:disabled{opacity:.35;cursor:default}
+.hint{font-size:12px;color:var(--muted);text-align:center}
+@media(max-width:640px){.title{padding:40px 24px}.hint{display:none}.cp{position:static;margin-top:6px}}
+@media print{
+  body{display:block;height:auto}.bar,.prog,.ctrl{display:none}
+  .stage{overflow:visible}.slide{display:block !important;page-break-after:always;animation:none}
+}
+.practice{margin-top:18px;padding-top:14px;border-top:2px solid var(--line,#d9dee5)}.practice h3{margin:0 0 8px;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}.practice .exq{font-size:18px}
+</style>
+</head>
+<body>
+
+<div class="bar"><span class="left"><a href="index.html">All sessions</a></span><div class="tabs" role="tablist"><button class="tab on" data-part="slides">Slides</button><button class="tab" data-part="exercise">Exercise</button></div><span id="count" class="cnt">1 / 1</span></div>
+<div class="prog"><i id="pbar"></i></div>
+
+<div class="stage" id="stage">
+<div data-part="slides">
+<div class="slide title">
+  <div class="kicker">Session 3 of 5</div>
+  <h1>Descriptive Statistics and Graphs</h1>
+  <p>Summarising categorical and numeric variables with tables, and drawing histograms, bar graphs and scatter plots, using the BDHS 2022 women's file.</p>
+  <span class="chip">120 minutes</span><span class="chip">Lab based exercise</span><span class="chip">Stata 15 or later</span>
+  <div class="obj">
+    <h3>Learning objectives</h3>
+    <p>By the end of this session, participants will be able to:</p>
+    <ul>
+      <li>Choose a suitable table or graph for a categorical or a numeric variable.</li>
+      <li>Produce two way tables with column and row percentages.</li>
+      <li>Build a table of chosen statistics with <code>tabstat</code>, for all women and for groups.</li>
+      <li>Draw histograms, bar graphs and scatter plots.</li>
+      <li>Read a table or a graph and describe what it shows.</li>
+    </ul>
+  </div>
+</div>
+<div class="slide">
+  <div class="kicker">Preparation</div>
+  <h2>Starting the session</h2>
+  <p>Begin with the same lines as before, then repeat the preparation from Session 2. Change the folder in <code>cd</code> to your own.</p>
+  <div class="codewrap"><pre><code>clear all
+set maxvar 10000
+cd "C:\StataCourse"
+use "BDIR81FL.DTA", clear
+
+keep v012 v024 v025 v106 v133 v201 v445 v501
+
+rename v012 age
+rename v024 division
+rename v025 residence
+rename v106 education
+rename v133 educ_years
+rename v201 child_number
+rename v445 bmi100
+rename v501 marital_status
+
+generate bmi = bmi100 / 100</code></pre></div>
+</div>
+<div class="slide">
+  <div class="kicker">Preparation</div>
+  <h2>Group variables from Session 2</h2>
+  <p>The age group and the parity group are created again with <code>recode</code> and labelled. Run this part once.</p>
+  <div class="codewrap"><pre><code>recode age (15/19 = 1) (20/24 = 2) (25/29 = 3) (30/34 = 4) (35/39 = 5) (40/44 = 6) (45/49 = 7), gen(agegrp)
+recode child_number (0 = 0) (1/2 = 1) (3/max = 2), gen(parity)
+
+label variable agegrp "Age group of respondent"
+label variable parity "Parity group"
+label define parity_lbl 0 "No child" 1 "One or two" 2 "Three or more"
+label values parity parity_lbl</code></pre></div>
+  <ul>
+    <li><code>agegrp</code> has seven groups of five years, from 15 to 19 up to 45 to 49.</li>
+    <li><code>parity</code> separates women with no child, one or two children, and three or more.</li>
+  </ul>
+</div>
+<div class="slide">
+  <div class="kicker">Choosing a summary</div>
+  <h2>Which summary for which variable</h2>
+  <p>The type of variable decides which table or graph is suitable.</p>
+  <table>
+    <tr><th>Type of variable</th><th>Example</th><th>Table</th><th>Graph</th></tr>
+    <tr><td>Categorical</td><td>Residence, education, division</td><td><code>tabulate</code></td><td><code>graph bar</code></td></tr>
+    <tr><td>Numeric</td><td>Age, years of education, BMI</td><td><code>tabstat</code></td><td><code>histogram</code></td></tr>
+    <tr><td>Two numeric variables</td><td>Age and BMI</td><td></td><td><code>twoway scatter</code></td></tr>
+  </table>
+  <div class="note"><p>The mean and standard deviation of a code such as education 0 to 3 have no useful meaning. Use a frequency table for categories.</p></div>
+</div>
+<div class="slide">
+  <div class="kicker">Categorical variables</div>
+  <h2>Two way tables</h2>
+  <p>A two way table cross classifies two categorical variables. Percentages are requested with an option.</p>
+  <div class="codewrap"><pre><code>tabulate education residence
+tabulate education residence, column
+tabulate education residence, row</code></pre></div>
+  <ul>
+    <li><code>column</code> makes each column add to 100, <code>row</code> makes each row add to 100.</li>
+    <li>With <code>column</code>, 22.4 percent of urban women and 10.6 percent of rural women have higher education.</li>
+    <li>With <code>row</code>, 71.7 percent of women with no education live in rural areas.</li>
+  </ul>
+  <div class="practice">
+    <h3>Practice</h3>
+    <div class="exq"><ol><li>Tabulate <code>parity</code> by <code>residence</code> with column percentages. Which group has the larger share of women with three or more children?</li><li>Tabulate <code>agegrp</code> by <code>education</code> with row percentages.</li></ol></div>
+    <details><summary>Show solution</summary>
+      <pre><code>tabulate parity residence, column
+tabulate agegrp education, row</code></pre><p>Among rural women, 37.4 percent have three or more children, against 29.6 percent among urban women. In the second table, the share with no education rises from 1.6 percent at ages 15 to 19 to 40.2 percent at ages 45 to 49.</p>
+    </details>
+  </div>
+</div>
+<div class="slide">
+  <div class="kicker">Tables of statistics</div>
+  <h2>The tabstat command</h2>
+  <p><code>tabstat</code> builds a compact table of chosen statistics for several variables, optionally by group.</p>
+  <div class="codewrap"><pre><code>tabstat age child_number educ_years, statistics(mean sd min max)
+tabstat age child_number educ_years, by(residence) statistics(mean min max)</code></pre></div>
+  <ul>
+    <li>The option <code>statistics()</code> lists the statistics wanted, such as <code>mean</code>, <code>sd</code>, <code>median</code>, <code>min</code>, <code>max</code> and <code>count</code>.</li>
+    <li>The option <code>by()</code> gives one row for each group and one for the total.</li>
+    <li>For all women, mean age is about 32.0 years, mean years of education 6.8 and mean children ever born 2.15.</li>
+    <li>Rural women have fewer years of education, 6.3 against 7.8, and more children, 2.23 against 2.00.</li>
+  </ul>
+  <div class="practice">
+    <h3>Practice</h3>
+    <div class="exq">Show the mean, minimum and maximum of <code>child_number</code> for each education level, using <code>tabstat</code>.</div>
+    <details><summary>Show solution</summary>
+      <pre><code>tabstat child_number, by(education) statistics(mean min max)</code></pre><p>The mean falls from 3.17 children among women with no education to 1.34 among women with higher education.</p>
+    </details>
+  </div>
+</div>
+<div class="slide">
+  <div class="kicker">Graphs</div>
+  <h2>Histograms</h2>
+  <p>A histogram shows the distribution of one numeric variable. The height of each bar shows how common the values in an interval are.</p>
+  <div class="codewrap"><pre><code>histogram age
+histogram educ_years</code></pre></div>
+  <ul>
+    <li>The age histogram is spread across 15 to 49 years, with fewer women in the oldest groups.</li>
+    <li>The first bar of years of education is high, because 4,284 women, 14 percent, have no schooling.</li>
+    <li>Look at the centre, the spread and the shape of each histogram.</li>
+  </ul>
+  <div class="practice">
+    <h3>Practice</h3>
+    <div class="exq">Draw a histogram of <code>bmi</code>.</div>
+    <details><summary>Show solution</summary>
+      <pre><code>histogram bmi</code></pre><p>The shape is close to symmetric, with a longer tail to the right. Most women have a BMI between 20 and 27.</p>
+    </details>
+  </div>
+</div>
+<div class="slide">
+  <div class="kicker">Graphs</div>
+  <h2>Bar graphs of a categorical variable</h2>
+  <p><code>graph bar</code> draws one bar for each category. The statistic is written in brackets, and <code>over()</code> names the categorical variable.</p>
+  <div class="codewrap"><pre><code>* Number of women in each category
+graph bar (count), over(residence)
+graph bar (count), over(education)
+
+* Percentage of women in each category
+graph bar (percent), over(education)</code></pre></div>
+  <ul>
+    <li><code>(count)</code> shows the number of women and <code>(percent)</code> shows the share of all women.</li>
+    <li>Secondary education is the tallest bar, with 13,613 women, 45.3 percent.</li>
+  </ul>
+  <div class="practice">
+    <h3>Practice</h3>
+    <div class="exq">Draw a bar graph of the percentage of women in each division.</div>
+    <details><summary>Show solution</summary>
+      <pre><code>graph bar (percent), over(division)</code></pre><p>Dhaka has the tallest bar, 15.1 percent. Barishal and Sylhet are the smallest, both about 10.7 percent.</p>
+    </details>
+  </div>
+</div>
+<div class="slide">
+  <div class="kicker">Graphs</div>
+  <h2>Scatter plots</h2>
+  <p>A scatter plot shows two numeric variables together. Each point is one woman.</p>
+  <div class="codewrap"><pre><code>twoway scatter bmi age</code></pre></div>
+  <ul>
+    <li>The first variable goes on the vertical axis and the second on the horizontal axis.</li>
+    <li>BMI rises slightly with age, but the points are widely spread, so the relationship is weak.</li>
+    <li>Many points overlap, so dense areas look solid.</li>
+  </ul>
+  <div class="practice">
+    <h3>Practice</h3>
+    <div class="exq">Draw a scatter plot of <code>bmi</code> against <code>educ_years</code>.</div>
+    <details><summary>Show solution</summary>
+      <pre><code>twoway scatter bmi educ_years</code></pre><p>The points form vertical lines because years of education take whole numbers. The upward trend is slight.</p>
+    </details>
+  </div>
+</div>
+<div class="slide">
+  <div class="kicker">Practice</div>
+  <h2>A descriptive statistics do file</h2>
+  <p>The commands of the session combine into one do file that can be run again at any time.</p>
+  <div class="codewrap"><pre><code>* Session 3: descriptive statistics and graphs
+* (start and prepare the variables as on the earlier slides)
+
+* Tables
+tabulate education residence, column
+tabstat age child_number educ_years, by(residence) statistics(mean min max)
+
+* Graphs
+histogram age
+graph bar (count), over(education)
+graph bar (percent), over(education)
+twoway scatter bmi age</code></pre></div>
+</div>
+<div class="slide">
+  <div class="kicker">Summary</div>
+  <h2>Key points: descriptive statistics and graphs</h2>
+  <ul>
+    <li>Choose the summary by the type of variable: frequencies for categories, means and spread for numbers.</li>
+    <li>Use <code>tabulate</code> with the option <code>column</code> or <code>row</code> to compare groups with percentages.</li>
+    <li>Use <code>tabstat</code> for a table of chosen statistics, and <code>by()</code> to repeat it for each group.</li>
+    <li>Use <code>histogram</code> for one numeric variable, <code>graph bar</code> for categories and <code>twoway scatter</code> for two numeric variables.</li>
+  </ul>
+</div>
+<div class="slide">
+  <div class="kicker">Summary</div>
+  <h2>Commands: descriptive statistics and graphs</h2>
+  <table>
+    <tr><th>Command</th><th>Use</th></tr>
+    <tr><td><code>tabulate</code>, <code>column</code>, <code>row</code></td><td>Two way tables with percentages</td></tr>
+    <tr><td><code>tabstat</code></td><td>Table of chosen statistics, by group</td></tr>
+    <tr><td><code>histogram</code></td><td>Distribution of a numeric variable</td></tr>
+    <tr><td><code>graph bar</code></td><td>Bars of counts or percentages for categories</td></tr>
+    <tr><td><code>twoway scatter</code></td><td>Scatter plot of two numeric variables</td></tr>
+  </table>
+</div>
+</div>
+
+<div data-part="exercise">
+<div class="slide">
+  <div class="kicker">Exercise</div>
+  <h2>Practical exercises</h2>
+  <p>This part has 4 tasks that bring the commands of the session together. Each topic also has a practice block in the Slides part. Write the commands in a do file, run them, and open the answer after each attempt to compare.</p>
+</div>
+<div class="slide">
+  <div class="kicker">Exercise 1 of 4</div>
+  <h2>Marital status by residence</h2>
+  <div class="exq">Tabulate <code>marital_status</code> by <code>residence</code> with column percentages.</div>
+  <details><summary>Show answer</summary>
+    <pre><code>tabulate marital_status residence, column</code></pre><p>About 94.3 percent of urban women and 95.2 percent of rural women are currently married, so the two groups are very similar.</p>
+  </details>
+</div>
+<div class="slide">
+  <div class="kicker">Exercise 2 of 4</div>
+  <h2>BMI by education</h2>
+  <div class="exq">Show the mean of <code>bmi</code> for each education level, using <code>tabstat</code>.</div>
+  <details><summary>Show answer</summary>
+    <pre><code>tabstat bmi, by(education) statistics(mean)</code></pre><p>The mean BMI rises with education, from about 23.0 among women with no education to 24.7 among women with higher education.</p>
+  </details>
+</div>
+<div class="slide">
+  <div class="kicker">Exercise 3 of 4</div>
+  <h2>The distribution of BMI</h2>
+  <div class="exq">Draw a histogram of <code>bmi</code>. Describe its shape.</div>
+  <details><summary>Show answer</summary>
+    <pre><code>histogram bmi</code></pre><p>The histogram is close to symmetric with a slightly longer right tail. The mean BMI is about 23.8.</p>
+  </details>
+</div>
+<div class="slide">
+  <div class="kicker">Exercise 4 of 4</div>
+  <h2>Marital status bar graph</h2>
+  <div class="exq">Draw a bar graph of the percentage of women in each marital status category.</div>
+  <details><summary>Show answer</summary>
+    <pre><code>graph bar (percent), over(marital_status)</code></pre><p>One bar is far taller than the others: 94.9 percent of the women are currently married.</p>
+  </details>
+</div>
+<div class="slide">
+  <div class="kicker">Session 3 complete</div>
+  <h2>Next: Session 4</h2>
+  <p>The next session covers statistical inference: confidence intervals, comparing groups with the t test, tests of association and linear regression.</p>
+  <p><a href="lesson04.html"><b>Continue to Session 4</b></a> or <a href="index.html"><b>return to all sessions</b></a>.</p>
+</div>
+</div>
+</div>
+</div>
+
+<div class="ctrl">
+  <button id="prev">Previous</button>
+  <span class="hint">Use the left and right arrow keys. Press F for full screen.</span>
+  <button id="next">Next</button>
+</div>
+
+<script>
+// Highlight code and add copy buttons
+document.querySelectorAll('.codewrap').forEach(function(w){
+  var pre=w.querySelector('pre'), code=pre.querySelector('code'), raw=code.textContent;
+  code.innerHTML=raw.split('\n').map(function(line){
+    var e=line.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    if(/^\s*(\*|\/\/)/.test(line)) return '<span class="c">'+e+'</span>';
+    return e.replace(/^(\s*)([a-z]+)/,function(m,a,b){return a+'<span class="k">'+b+'</span>'});
+  }).join('\n');
+  var b=document.createElement('button');b.className='cp';b.textContent='Copy';
+  b.onclick=function(){
+    var ok=function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400)};
+    if(navigator.clipboard){navigator.clipboard.writeText(raw).then(ok,ok)}else{ok()}
+  };
+  w.appendChild(b);
+});
+
+// Deck navigation: two parts (slides, exercise)
+var stage=document.getElementById('stage');
+var order=['slides','exercise'], label={slides:'Slides',exercise:'Exercise'};
+var list={}, part='slides', cur=0;
+order.forEach(function(p){list[p]=[].slice.call(document.querySelectorAll('[data-part="'+p+'"] > .slide'))});
+var allSlides=[].slice.call(document.querySelectorAll('.slide'));
+var prevB=document.getElementById('prev'), nextB=document.getElementById('next');
+function show(p,n){
+  part=p; var arr=list[p]; cur=Math.max(0,Math.min(arr.length-1,n));
+  allSlides.forEach(function(s){s.classList.remove('active')});
+  arr[cur].classList.add('active');
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('on',t.dataset.part===p)});
+  document.getElementById('count').textContent=(cur+1)+' / '+arr.length;
+  document.getElementById('pbar').style.width=((cur+1)/arr.length*100)+'%';
+  prevB.disabled=cur===0;
+  var last=cur===arr.length-1, nx=order[order.indexOf(p)+1];
+  if(last&&nx){nextB.textContent='Go to '+label[nx];nextB.disabled=false}
+  else{nextB.textContent='Next';nextB.disabled=last}
+  stage.scrollTop=0;
+  try{history.replaceState(null,'','#'+p+'-'+(cur+1))}catch(e){}
+}
+function go(d){
+  var arr=list[part];
+  if(d>0&&cur===arr.length-1){var nx=order[order.indexOf(part)+1];if(nx)show(nx,0);return}
+  show(part,cur+d);
+}
+prevB.onclick=function(){go(-1)};
+nextB.onclick=function(){go(1)};
+document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){show(t.dataset.part,0)}});
+document.addEventListener('keydown',function(e){
+  if(e.key==='ArrowRight'||e.key==='PageDown'){if(!(cur===list[part].length-1))go(1)}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp')go(-1);
+  else if(e.key==='Home')show(part,0);
+  else if(e.key==='End')show(part,list[part].length-1);
+  else if(e.key==='f'||e.key==='F'){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}
+});
+var h=(location.hash||'').slice(1).split('-'), sp=order.indexOf(h[0])>=0?h[0]:'slides', sn=parseInt(h[1],10);
+show(sp,isNaN(sn)?0:sn-1);
+</script>
+</body>
+</html>
